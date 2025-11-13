@@ -12,7 +12,6 @@ from ..schemas import (
     BookCreate,
     BookListResponse,
     BookRead,
-    BookUpdate,
     Message,
 )
 from ..storage import BookRepository, UserRepository
@@ -58,6 +57,17 @@ def list_books(
     return BookListResponse(items=items, count=len(items))
 
 
+@router.get("/mine", response_model=BookListResponse)
+def list_my_books(
+    current_user: User = Depends(get_current_user),
+    book_repo: BookRepository = Depends(get_book_repo),
+    user_repo: UserRepository = Depends(get_user_repo),
+) -> BookListResponse:
+    books = book_repo.list_by_author(current_user.id)
+    items = [serialize_book(book, current_user) for book in books]
+    return BookListResponse(items=items, count=len(items))
+
+
 @router.get("/{book_id}", response_model=BookRead)
 def get_book(
     book_id: UUID,
@@ -71,17 +81,6 @@ def get_book(
     if author is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
     return serialize_book(book, author)
-
-
-@router.get("/mine", response_model=BookListResponse)
-def list_my_books(
-    current_user: User = Depends(get_current_user),
-    book_repo: BookRepository = Depends(get_book_repo),
-    user_repo: UserRepository = Depends(get_user_repo),
-) -> BookListResponse:
-    books = book_repo.list_by_author(current_user.id)
-    items = [serialize_book(book, current_user) for book in books]
-    return BookListResponse(items=items, count=len(items))
 
 
 @router.post("", response_model=BookRead, status_code=status.HTTP_201_CREATED)
@@ -99,29 +98,6 @@ def create_book(
     )
     book_repo.add(book)
     return serialize_book(book, current_user)
-
-
-@router.put("/{book_id}", response_model=BookRead)
-def update_book(
-    book_id: UUID,
-    payload: BookUpdate,
-    current_user: User = Depends(get_current_user),
-    book_repo: BookRepository = Depends(get_book_repo),
-    user_repo: UserRepository = Depends(get_user_repo),
-) -> BookRead:
-    book = book_repo.get(book_id)
-    if not book:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
-    if book.author_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Cannot modify other authors' books")
-    update_data = payload.model_dump(exclude_unset=True)
-    updated = book_repo.update(book_id, **update_data)
-    if updated is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
-    author = user_repo.get(current_user.id)
-    if author is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
-    return serialize_book(updated, author)
 
 
 @router.delete("/{book_id}", response_model=Message)

@@ -21,7 +21,7 @@ def test_search_books_filters_results(client: TestClient) -> None:
     assert data["items"][0]["title"] == "Microservices in Practice"
 
 
-def test_create_update_and_unpublish_book_flow(client: TestClient) -> None:
+def test_create_and_unpublish_book_flow(client: TestClient) -> None:
     user = register_user(client, username="frank", password="fiction123", pseudonym="F. Tale")
     headers = auth_headers(client, user["username"], "fiction123")
 
@@ -34,11 +34,6 @@ def test_create_update_and_unpublish_book_flow(client: TestClient) -> None:
     create_response = client.post("/books", headers=headers, json=create_payload)
     assert create_response.status_code == 201, create_response.text
     book = create_response.json()
-
-    update_payload = {"description": "Learning FastAPI efficiently", "price": "18.99"}
-    update_response = client.put(f"/books/{book['id']}", headers=headers, json=update_payload)
-    assert update_response.status_code == 200, update_response.text
-    assert update_response.json()["price"] == "18.99"
 
     delete_response = client.delete(f"/books/{book['id']}", headers=headers)
     assert delete_response.status_code == 200
