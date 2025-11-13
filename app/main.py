@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 
 from .auth import AuthService
-from .config import get_settings, settings_to_dict
+from .config import get_settings
 from .routes import api_router
-from .schemas import HealthResponse, Message
+from .schemas import Message
 from .storage import BookRepository, UserRepository, seed_data
 
 
@@ -25,12 +25,6 @@ def create_app() -> FastAPI:
     @app.get("/", response_model=Message)
     async def read_root() -> Message:
         return Message(message="Bookstore PoC API is running")
-
-    @app.get("/health", response_model=HealthResponse)
-    async def healthcheck() -> HealthResponse:
-        info = settings_to_dict(settings)
-        return HealthResponse(status="ok", **info)
-
     app.include_router(api_router)
     return app
 

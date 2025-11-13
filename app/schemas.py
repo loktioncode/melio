@@ -12,13 +12,6 @@ class Message(BaseModel):
     message: str
 
 
-class HealthResponse(BaseModel):
-    status: str
-    app_name: str
-    jwt_algorithm: str
-    access_token_expire_minutes: int
-
-
 class LoginRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
     password: str = Field(..., min_length=6, max_length=128)
@@ -36,11 +29,6 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str = Field(..., min_length=6, max_length=128)
-
-
-class UserUpdate(BaseModel):
-    password: Optional[str] = Field(None, min_length=6, max_length=128)
-    pseudonym: Optional[str] = Field(None, min_length=3, max_length=50)
 
 
 class UserRead(UserBase):
@@ -61,19 +49,6 @@ class BookBase(BaseModel):
 
 class BookCreate(BookBase):
     pass
-
-
-class BookUpdate(BaseModel):
-    title: Optional[str] = Field(None, min_length=1, max_length=200)
-    description: Optional[str] = Field(None, min_length=1, max_length=2000)
-    cover_image: Optional[str] = Field(None, max_length=500)
-    price: Optional[Decimal] = Field(None, gt=0)
-
-    @field_validator("price", mode="after")
-    def quantize_price(cls, value: Optional[Decimal]) -> Optional[Decimal]:
-        if value is None:
-            return value
-        return value.quantize(Decimal("0.01"))
 
 
 class BookRead(BookBase):

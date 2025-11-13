@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from functools import lru_cache
 from os import getenv
-from typing import Any
 
 
 class Settings:
@@ -20,12 +19,4 @@ class Settings:
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
-
-
-def settings_to_dict(settings: Settings) -> dict[str, Any]:
-    return {
-        "app_name": settings.app_name,
-        "jwt_algorithm": settings.jwt_algorithm,
-        "access_token_expire_minutes": settings.access_token_expire_minutes,
-    }
 
